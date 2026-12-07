@@ -290,7 +290,7 @@ def evaluate_model(model, data_loader, device):
 
     return accuracy, precision, recall, f1
 
-# Evlauation on the validation set
+# Evaluation on the validation set
 validation_results = evaluate_model(
     model,
     validation_loader,
