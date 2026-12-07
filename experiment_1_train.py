@@ -6,12 +6,7 @@ from transformers import (
     AutoModelForSequenceClassification
 )
 from tqdm import tqdm
-from sklearn.metrics import (
-    accuracy_score,
-    precision_recall_fscore_support,
-    classification_report,
-    confusion_matrix
-)
+from evaluation import evaluate_model
 
 
 # 1. Load dataset
@@ -212,84 +207,11 @@ for epoch in range(EPOCHS):
 
 
 # Model Evaluations
-def evaluate_model(model, data_loader, device):
-
-    # Set model to evaluation mode
-    model.eval()
-
-    all_predictions = []
-    all_labels = []
-
-    # Disable gradient calculations
-    with torch.no_grad():
-
-        for batch in data_loader:
-
-            input_ids = batch["input_ids"].to(device)
-            attention_mask = batch["attention_mask"].to(device)
-            labels = batch["labels"].to(device)
-
-            # Forward pass
-            outputs = model(
-                input_ids=input_ids,
-                attention_mask=attention_mask
-            )
-
-            # Get predicted class
-            predictions = torch.argmax(
-                outputs.logits,
-                dim=1
-            )
-
-            all_predictions.extend(
-                predictions.cpu().tolist()
-            )
-
-            all_labels.extend(
-                labels.cpu().tolist()
-            )
-
-    # Calculate metrics
-    accuracy = accuracy_score(
-        all_labels,
-        all_predictions
-    )
-
-    precision, recall, f1, _ = precision_recall_fscore_support(
-        all_labels,
-        all_predictions,
-        average="macro",
-        zero_division=0
-    )
-
-    print("\nEvaluation Results")
-    print("------------------")
-
-    print(f"Accuracy:  {accuracy:.4f}")
-    print(f"Precision: {precision:.4f}")
-    print(f"Recall:    {recall:.4f}")
-    print(f"F1-score:  {f1:.4f}")
-
-    print("\nClassification Report:")
-    print(
-        classification_report(
-            all_labels,
-            all_predictions,
-            target_names=["Negative", "Positive"],
-            zero_division=0
-        )
-    )
-
-    print("\nConfusion Matrix:")
-    print(
-        confusion_matrix(
-            all_labels,
-            all_predictions
-        )
-    )
-
-    return accuracy, precision, recall, f1
-
+validation_results = evaluate_model(
+    model,
+    validation_loader,
+    device
+)
 # Evaluation on the validation set
 validation_results = evaluate_model(
     model,
